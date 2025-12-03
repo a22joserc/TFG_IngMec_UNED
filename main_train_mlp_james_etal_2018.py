@@ -16,7 +16,7 @@ def save_pkl_file(var_to_save, save_file_name:str) -> None:
         pickle.dump(var_to_save, file)
 
 
-def train_mlp_regressor(path_data: str, name_var: str, out_dir:str, mlp_params: dict,
+def train_mlp_regressor(path_data: str, name_var: str, var_unit:str, out_dir:str, mlp_params: dict,
                         list_final_year:list[int]) -> None:
     # -- Create subfolder for variable
     path_save_subfolder = os.path.join(out_dir, name_var)
@@ -75,7 +75,7 @@ def train_mlp_regressor(path_data: str, name_var: str, out_dir:str, mlp_params: 
         # RMSE global
         mlp_results["rmse"]["train"][period] = sqrt(mean_squared_error(Y_train.flatten(), Y_pred_train.flatten()))
         mlp_results["rmse"]["test"][period] = sqrt(mean_squared_error(Y_test.flatten(), Y_pred_test.flatten()))
-        print(f"RMSE global Train = {mlp_results['rmse']['train'][period]:.3f} m - RMSE global Test = {mlp_results['rmse']['test'][period]:.3f} m")
+        print(f"RMSE global Train = {mlp_results['rmse']['train'][period]:.3f} {var_unit} - RMSE global Test = {mlp_results['rmse']['test'][period]:.3f} {var_unit}")
 
         # RMSE per node
         mlp_results["rmse_per_node"]["train"][period] = np.sqrt(np.mean((Y_train - Y_pred_train) ** 2, axis=0))
@@ -105,7 +105,7 @@ def train_mlp_regressor(path_data: str, name_var: str, out_dir:str, mlp_params: 
         mlp_results["rmse_global_scores_cv"][period] = list_rmse_global_scores_cv
         mlp_results["rmse_per_node_cv"][period] = list_rmse_per_node_cv
 
-        print(f"Validation k-fold (10 folds): RMSE global (1980 - {final_year}) = {np.mean(list_rmse_global_scores_cv):.3f} m")
+        print(f"Validation k-fold (10 folds): RMSE global (1980 - {final_year}) = {np.mean(list_rmse_global_scores_cv):.3f} {var_unit}")
 
     # -- Save data
     save_pkl_file(mlp_results, os.path.join(path_save_subfolder, f"{name_var}_mlp_results.pkl"))
@@ -116,10 +116,10 @@ def main() -> None:
     path_data_mlp = "..//Data_XY_ML"
 
     # -- Variable names
-    list_var_name = ["Hsig", "TPsmoo", "Transp"]
+    list_var_name = [("Hsig", "m"), ("TPsmoo", "s"), ("Transp", "W/m")]
 
     # -- Output directory
-    output_dir = ".//Outputs_MLP_Regressor"
+    output_dir = ".//Outputs_MLP_Regressor_James_et_al_2018"
     os.makedirs(output_dir, exist_ok=True)
 
     # -- Define MLP model
@@ -138,9 +138,9 @@ def main() -> None:
     list_year_end = [1989, 1999, 2009, 2019]
 
     # -- Train MLP regressor for each variable
-    for var_name in list_var_name:
-        print(f"******************** {var_name.upper()} MLP TRAINING ********************")
-        train_mlp_regressor(path_data_mlp, var_name, output_dir, mlp_base_params, list_year_end)
+    for var in list_var_name:
+        print(f"******************** {var[0].upper()} MLP TRAINING ********************")
+        train_mlp_regressor(path_data_mlp, var[0], var[1], output_dir, mlp_base_params, list_year_end)
 
 
 if __name__ == "__main__":
